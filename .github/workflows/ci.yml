@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3 shellcheck
+      - name: Verificar sintaxis, pruebas e instalación
+        run: |
+          chmod +x yt-audio yt-audio-playlist yt-video yt-video-playlist yt-x yt-dlp-music-postprocess tests/*.sh
+          make check
+          make test
+          stage="$(mktemp -d)"
+          make DESTDIR="$stage" PREFIX=/usr/local install
+          for b in yt-audio yt-audio-playlist yt-video yt-video-playlist yt-x yt-dlp-music-postprocess; do
+            test -x "$stage/usr/local/bin/$b"
+          done
+          test -f "$stage/usr/local/lib/yt-tools/yt-common.sh"
+          rm -rf "$stage"
