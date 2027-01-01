@@ -1,4 +1,4 @@
-PREFIX ?= /usr/local
+PREFIX ?= /usr
 DESTDIR ?=
 
 BINS := yt-audio yt-audio-playlist yt-video yt-video-playlist yt-x yt-dlp-music-postprocess
